@@ -1,51 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>AI-Assisted IELTS Proficiency Audit</title>
+    <title>Professional IELTS Audit Engine</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; line-height: 1.6; max-width: 900px; margin: auto; padding: 20px; }
-        .card { border: 1px solid #ccc; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-        textarea { width: 100%; height: 150px; padding: 10px; margin-top: 10px; }
-        button { background: #1a2a6c; color: white; padding: 15px; border: none; cursor: pointer; border-radius: 5px; }
-        #ai-feedback { background: #f4f4f4; padding: 20px; border-left: 5px solid #1a2a6c; display: none; }
+        body { font-family: 'Segoe UI', sans-serif; max-width: 900px; margin: auto; padding: 20px; background: #f4f4f4; }
+        .audit-card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 200px; padding: 15px; border: 1px solid #ccc; }
+        .score-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
     </style>
 </head>
 <body>
 
-<h1>Professional AI Competency Audit</h1>
-<div class="card">
-    <label><strong>Writing Task:</strong> Professional Communication Prompt</label>
-    <textarea id="userText" placeholder="Draft your response here..."></textarea>
-    <button onclick="assessWithAI()">Submit for AI Banding</button>
-</div>
+<div class="audit-card">
+    <h1>Competency Audit Engine</h1>
+    <textarea id="inputText" placeholder="Paste full candidate response here..."></textarea>
+    <br><br>
+    <button onclick="runAudit()" style="padding:15px; width:100%; background:#2c3e50; color:white; border:none;">Execute Analytical Audit</button>
 
-<div id="ai-feedback" class="card">
-    <h2>AI Assessment Report</h2>
-    <p><strong>Predicted Band Score:</strong> <span id="bandResult"></span></p>
-    <p><strong>Detailed Analysis:</strong></p>
-    <div id="analysisText"></div>
+    <div id="results" style="display:none; margin-top:20px;">
+        <h2>Analytical Audit Report</h2>
+        <div class="score-row"><span>Lexical Precision (Clinical/Academic Terms):</span> <span id="s1"></span></div>
+        <div class="score-row"><span>Grammatical Complexity (Passive/Modals/Conditionals):</span> <span id="s2"></span></div>
+        <div class="score-row"><span>Coherence (Transition Markers):</span> <span id="s3"></span></div>
+        <div class="score-row"><span>Task Achievement (Completeness):</span> <span id="s4"></span></div>
+        <hr>
+        <h3>Calculated Band Score: <span id="finalBand"></span></h3>
+    </div>
 </div>
 
 <script>
-async function assessWithAI() {
-    const text = document.getElementById('userText').value;
-    if(!text) return alert("Please enter text to assess.");
-
-    // This block simulates an API call to an AI service (e.g., GPT-4)
-    // In a real environment, you would use 'fetch' to call your backend/API
-    document.getElementById('ai-feedback').style.display = 'block';
-    document.getElementById('bandResult').innerText = "Analyzing...";
-
-    // Simulated AI Response Logic
-    setTimeout(() => {
-        const score = text.length > 200 ? "7.5" : "5.0";
-        const analysis = text.length > 200 
-            ? "Strong lexical resource and logical cohesion. Professional tone maintained throughout." 
-            : "Requires further development in lexical variety and sentence complexity.";
-        
-        document.getElementById('bandResult').innerText = score;
-        document.getElementById('analysisText').innerText = analysis;
-    }, 1500);
+function runAudit() {
+    const text = document.getElementById('inputText').value;
+    
+    // Indicator Detection Logic (The "Brain" of the assessment)
+    const countMatches = (regex) => (text.match(regex) || []).length;
+    
+    // 1. Lexical: Check for clinical/formal vocabulary
+    const formalWords = countMatches(/\b(exhibit|escalate|monitor|hemodynamic|pharmacological|intervention|stabilize)\b/gi);
+    const score1 = Math.min(9, 3 + (formalWords * 1.5)).toFixed(1);
+    
+    // 2. Grammar: Check for passive voice ("was administered") and complex structures
+    const passiveVoice = countMatches(/\b(was|were)\s\w+ed\b/gi);
+    const score2 = Math.min(9, 4 + (passiveVoice * 1.0)).toFixed(1);
+    
+    // 3. Coherence: Check for transition markers
+    const transitions = countMatches(/\b(consequently|furthermore|however|concurrently|subsequently)\b/gi);
+    const score3 = Math.min(9, 4 + (transitions * 1.2)).toFixed(1);
+    
+    // 4. Task Achievement: Check length (IELTS standard min 250 words)
+    const wordCount = text.split(/\s+/).length;
+    const score4 = wordCount < 150 ? 4.0 : (wordCount > 250 ? 9.0 : 7.0);
+    
+    // Display
+    document.getElementById('s1').innerText = score1;
+    document.getElementById('s2').innerText = score2;
+    document.getElementById('s3').innerText = score3;
+    document.getElementById('s4').innerText = score4;
+    document.getElementById('finalBand').innerText = ((parseFloat(score1)+parseFloat(score2)+parseFloat(score3)+parseFloat(score4))/4).toFixed(1);
+    document.getElementById('results').style.display = 'block';
 }
 </script>
 </body>
